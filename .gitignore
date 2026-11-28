@@ -1,0 +1,12 @@
+# build artifacts
+/build/
+/out/
+/third_party/glfw-build/
+*.user
+.vs/
+.vscode/
+CMakeUserPresets.json
+
+# local scratch (assignment materials, do not publish)
+/_extract/
+/_notes/

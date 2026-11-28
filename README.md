@@ -1,0 +1,49 @@
+# Backrooms — 第一人称低恐场景(OpenGL)
+
+计算机图形图像处理上机作业:用 C++ + OpenGL + GLAD + GLFW + GLM 程序化生成一个第一人称视角的后室(Backrooms)低恐场景。
+场景几何、材质纹理全部由代码在运行时生成,不依赖任何外部图片、模型、贴图或音频文件。
+
+## 环境
+
+- Windows 10/11 x64
+- Visual Studio 2022(MSVC v143,已含 CMake 3.31)
+- 依赖已随仓库提供,无需另外下载:
+  - GLFW 3.4(`third_party/glfw-src`,以源码子工程编译)
+  - GLAD(`third_party/glad`,OpenGL 3.3 core,已生成 loader)
+  - GLM 0.9.8.5(`third_party/glm`,仅头文件)
+
+## 构建
+
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+生成 `build/Release/backrooms.exe`。
+
+## 运行
+
+从 exe 所在目录启动,保证程序能在当前工作目录下找到 `shaders/`:
+
+```powershell
+cd build\Release
+.\backrooms.exe
+```
+
+## 操作
+
+| 按键 | 功能 |
+|---|---|
+| `W` `A` `S` `D` | 前后左右移动 |
+| 鼠标 | 转向 |
+| `Esc` | 退出 |
+
+## 目录结构
+
+```
+CMakeLists.txt      构建脚本
+src/                源码(C++ 与本地头文件)
+shaders/            顶点/片元着色器(.vert / .frag),运行时从磁盘读取
+third_party/        随仓库提供的依赖
+docs/               项目说明文档与场景截图
+```
