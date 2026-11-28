@@ -4,6 +4,11 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
+// windows.h 会定义 min/max 宏,和 std::min/std::max 冲突,必须关掉
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -386,6 +391,30 @@ static void PrintTourSpots(const Level& level)
     }
 }
 
+// ---------------------------------------------------------------- 资源路径
+// 先按当前工作目录找(直接双击 exe 的情形),找不到再按 exe 所在目录找
+// (从 Visual Studio 里 F5 调试时,工作目录往往不是 exe 目录)。
+static std::string ResolveResource(const std::string& relative)
+{
+    std::ifstream probe(relative);
+    if (probe.good())
+        return relative;
+
+    char exePath[MAX_PATH] = {0};
+    GetModuleFileNameA(nullptr, exePath, MAX_PATH);
+    std::string dir(exePath);
+    const size_t slash = dir.find_last_of("\\/");
+    if (slash != std::string::npos)
+        dir = dir.substr(0, slash);
+
+    const std::string candidate = dir + "/" + relative;
+    std::ifstream probe2(candidate);
+    if (probe2.good())
+        return candidate;
+
+    return relative; // 都找不到时原样返回,交给加载器报错
+}
+
 // ---------------------------------------------------------------- 无头自检
 // 不开窗口,直接验证:图连通、不会穿墙、不会掉出地面、不会穿天花板
 static int RunSelfTest(unsigned seed)
@@ -578,10 +607,14 @@ int main(int argc, char** argv)
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_MULTISAMPLE);
 
-    Shader shader("shaders/basic.vert", "shaders/basic.frag");
+    const std::string vertPath = ResolveResource("shaders/basic.vert");
+    const std::string fragPath = ResolveResource("shaders/basic.frag");
+    Shader shader(vertPath.c_str(), fragPath.c_str());
     if (!shader.valid)
     {
-        std::cout << "Shader failed to compile/link, aborting." << std::endl;
+        std::cout << "Shader failed to compile/link, aborting.\n"
+                  << "  looked for: " << vertPath << "\n"
+                  << "              " << fragPath << std::endl;
         glfwTerminate();
         return -1;
     }
@@ -664,10 +697,14 @@ int main(int argc, char** argv)
         std::printf("Silhouette placed at (%.1f, %.1f)\n", silhouettePos.x, silhouettePos.z);
 
     // ---- 后处理资源 ----
-    Shader postShader("shaders/post.vert", "shaders/post.frag");
+    const std::string postVert = ResolveResource("shaders/post.vert");
+    const std::string postFrag = ResolveResource("shaders/post.frag");
+    Shader postShader(postVert.c_str(), postFrag.c_str());
     if (!postShader.valid)
     {
-        std::cout << "Post shader failed to compile/link, aborting." << std::endl;
+        std::cout << "Post shader failed to compile/link, aborting.\n"
+                  << "  looked for: " << postVert << "\n"
+                  << "              " << postFrag << std::endl;
         glfwTerminate();
         return -1;
     }
