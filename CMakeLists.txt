@@ -25,3 +25,16 @@ target_link_libraries(backrooms PRIVATE glfw)
 if(WIN32)
     target_link_libraries(backrooms PRIVATE opengl32)
 endif()
+
+# 源码含 UTF-8 中文注释,MSVC 默认按 936 代码页读会解析失败
+if(MSVC)
+    target_compile_options(backrooms PRIVATE /utf-8)
+endif()
+
+# 着色器必须在运行时从磁盘读取,构建后复制到 exe 同级目录
+add_custom_command(TARGET backrooms POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_CURRENT_SOURCE_DIR}/shaders
+        $<TARGET_FILE_DIR:backrooms>/shaders
+    COMMENT "Copying shaders to output directory"
+)

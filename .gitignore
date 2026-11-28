@@ -10,3 +10,5 @@ CMakeUserPresets.json
 # local scratch (assignment materials, do not publish)
 /_extract/
 /_notes/
+
+*.bmp
