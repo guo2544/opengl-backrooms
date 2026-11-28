@@ -26,6 +26,28 @@ public:
     Mesh(const Mesh&) = delete;
     Mesh& operator=(const Mesh&) = delete;
 
+    Mesh(Mesh&& other) noexcept
+        : VAO(other.VAO), VBO(other.VBO), EBO(other.EBO), indexCount(other.indexCount)
+    {
+        other.VAO = other.VBO = other.EBO = 0;
+        other.indexCount = 0;
+    }
+
+    Mesh& operator=(Mesh&& other) noexcept
+    {
+        if (this != &other)
+        {
+            Destroy();
+            VAO = other.VAO;
+            VBO = other.VBO;
+            EBO = other.EBO;
+            indexCount = other.indexCount;
+            other.VAO = other.VBO = other.EBO = 0;
+            other.indexCount = 0;
+        }
+        return *this;
+    }
+
     void Upload(const std::vector<Vertex>& vertices, const std::vector<unsigned int>& indices)
     {
         Destroy();
