@@ -63,4 +63,11 @@ src/                源码(C++ 与本地头文件)
 shaders/            顶点/片元着色器(.vert / .frag),运行时从磁盘读取
 third_party/        随仓库提供的依赖
 docs/               项目说明文档与场景截图
+scripts/            文档生成脚本
 ```
+
+## 文档
+
+- 项目说明(Word,提交用):[docs/项目说明.docx](docs/项目说明.docx)
+- 项目说明(Markdown 源):[docs/项目说明.md](docs/项目说明.md)
+- 场景截图(7 张):[docs/shots/](docs/shots/)

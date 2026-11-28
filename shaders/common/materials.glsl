@@ -10,6 +10,14 @@ const int MAT_CEILING = 2;
 const int MAT_PILLAR  = 3;
 const int MAT_LAMP    = 4;
 
+// 小地图专用材质(不受光照与雾影响)
+const int MAT_MAP_FLOOR  = 5;
+const int MAT_MAP_WALL   = 6;
+const int MAT_MAP_MARKER = 7;
+
+// 雾中剪影:几乎纯黑,且不受雾影响 → 远处像一团空洞
+const int MAT_SHADOW = 8;
+
 // ---------------- 地毯:潮斑 + 纤维 + 方格 ----------------
 vec3 CarpetAlbedo(vec3 p)
 {
@@ -103,6 +111,12 @@ vec3 MaterialAlbedo(int material, vec3 p, vec3 n)
     if (material == MAT_CEILING) return CeilingAlbedo(p);
     if (material == MAT_PILLAR)  return ConcreteAlbedo(p);
     if (material == MAT_LAMP)    return LampAlbedo(p);
+
+    // 小地图(颜色已经是最终显示色)
+    if (material == MAT_MAP_FLOOR)  return vec3(0.30, 0.31, 0.26);
+    if (material == MAT_MAP_WALL)   return vec3(0.86, 0.84, 0.62);
+    if (material == MAT_MAP_MARKER) return vec3(1.00, 0.30, 0.20);
+
     return vec3(0.5);
 }
 

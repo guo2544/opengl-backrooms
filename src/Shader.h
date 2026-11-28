@@ -16,6 +16,8 @@ class Shader
 {
 public:
     unsigned int ID = 0;
+    // 编译/链接失败时置 false,调用方应直接报错退出,而不是继续渲染出一片黑
+    bool valid = true;
 
     Shader(const char* vertexPath, const char* fragmentPath)
     {
@@ -135,6 +137,7 @@ private:
             glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
             if (!success)
             {
+                valid = false;
                 glGetShaderInfoLog(shader, 1024, NULL, infoLog);
                 std::cout << "ERROR::SHADER_COMPILATION_ERROR of type: " << type << "\n"
                           << infoLog << "\n -- --------------------------------------------------- -- " << std::endl;
@@ -145,6 +148,7 @@ private:
             glGetProgramiv(shader, GL_LINK_STATUS, &success);
             if (!success)
             {
+                valid = false;
                 glGetProgramInfoLog(shader, 1024, NULL, infoLog);
                 std::cout << "ERROR::PROGRAM_LINKING_ERROR of type: " << type << "\n"
                           << infoLog << "\n -- --------------------------------------------------- -- " << std::endl;

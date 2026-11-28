@@ -19,7 +19,15 @@ enum Material
     MAT_WALL = 1,
     MAT_CEILING = 2,
     MAT_PILLAR = 3,
-    MAT_LAMP = 4
+    MAT_LAMP = 4,
+
+    // 小地图专用(不受光照与雾影响)
+    MAT_MAP_FLOOR = 5,
+    MAT_MAP_WALL = 6,
+    MAT_MAP_MARKER = 7,
+
+    // 雾中剪影(纯黑,不受雾影响)
+    MAT_SHADOW = 8
 };
 
 // 格网式关卡:每格 4m。
@@ -162,7 +170,9 @@ public:
 struct SpawnView
 {
     glm::vec3 position = glm::vec3(0.0f);
+    glm::vec3 forward = glm::vec3(0.0f, 0.0f, -1.0f);
     float yaw = -90.0f;
+    int runCells = 0; // 这条走廊向前连续几格
 };
 
 inline SpawnView FindSpawnView(const Level& lvl)
@@ -208,6 +218,9 @@ inline SpawnView FindSpawnView(const Level& lvl)
     const float z = (static_cast<float>(bestJ) + 0.5f) * lvl.cellSize;
     view.position = glm::vec3(x, lvl.GroundHeight(x, z), z);
     view.yaw = yaws[bestDir];
+    view.forward = glm::vec3(static_cast<float>(dirs[bestDir][0]), 0.0f,
+                             static_cast<float>(dirs[bestDir][1]));
+    view.runCells = bestLen + 1;
     return view;
 }
 
@@ -582,6 +595,45 @@ inline void BuildLevelGeometry(const Level& lvl, SceneBuilder& scene,
                            glm::vec3(0, -1, 0));
 
                 lampPositions.push_back(glm::vec3(cx, hc + CEIL - 0.25f, cz));
+            }
+
+            // ---- 小地图几何(俯视平面,与房间几何分开的材质组)----
+            const float MAP_FLOOR_Y = 0.0f;
+            const float MAP_WALL_Y = 0.02f;
+            const float MAP_T = 0.35f;
+
+            scene.Quad(MAT_MAP_FLOOR,
+                       glm::vec3(x0, MAP_FLOOR_Y, z0), glm::vec3(x1, MAP_FLOOR_Y, z0),
+                       glm::vec3(x1, MAP_FLOOR_Y, z1), glm::vec3(x0, MAP_FLOOR_Y, z1),
+                       glm::vec3(0, 1, 0));
+
+            if (!lvl.LinkedInDir(i, j, 1))
+            {
+                scene.Quad(MAT_MAP_WALL,
+                           glm::vec3(x0 - MAP_T, MAP_WALL_Y, z0 - MAP_T), glm::vec3(x0 + MAP_T, MAP_WALL_Y, z0 - MAP_T),
+                           glm::vec3(x0 + MAP_T, MAP_WALL_Y, z1 + MAP_T), glm::vec3(x0 - MAP_T, MAP_WALL_Y, z1 + MAP_T),
+                           glm::vec3(0, 1, 0));
+            }
+            if (!lvl.LinkedInDir(i, j, 0))
+            {
+                scene.Quad(MAT_MAP_WALL,
+                           glm::vec3(x1 - MAP_T, MAP_WALL_Y, z0 - MAP_T), glm::vec3(x1 + MAP_T, MAP_WALL_Y, z0 - MAP_T),
+                           glm::vec3(x1 + MAP_T, MAP_WALL_Y, z1 + MAP_T), glm::vec3(x1 - MAP_T, MAP_WALL_Y, z1 + MAP_T),
+                           glm::vec3(0, 1, 0));
+            }
+            if (!lvl.LinkedInDir(i, j, 3))
+            {
+                scene.Quad(MAT_MAP_WALL,
+                           glm::vec3(x0 - MAP_T, MAP_WALL_Y, z0 - MAP_T), glm::vec3(x1 + MAP_T, MAP_WALL_Y, z0 - MAP_T),
+                           glm::vec3(x1 + MAP_T, MAP_WALL_Y, z0 + MAP_T), glm::vec3(x0 - MAP_T, MAP_WALL_Y, z0 + MAP_T),
+                           glm::vec3(0, 1, 0));
+            }
+            if (!lvl.LinkedInDir(i, j, 2))
+            {
+                scene.Quad(MAT_MAP_WALL,
+                           glm::vec3(x0 - MAP_T, MAP_WALL_Y, z1 - MAP_T), glm::vec3(x1 + MAP_T, MAP_WALL_Y, z1 - MAP_T),
+                           glm::vec3(x1 + MAP_T, MAP_WALL_Y, z1 + MAP_T), glm::vec3(x0 - MAP_T, MAP_WALL_Y, z1 + MAP_T),
+                           glm::vec3(0, 1, 0));
             }
         }
     }
