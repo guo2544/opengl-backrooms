@@ -30,6 +30,23 @@ cd build\Release
 .\backrooms.exe
 ```
 
+### 命令行参数
+
+| 参数 | 说明 |
+|---|---|
+| `--seed <n>` | 固定随机种子,布局可复现(不填则每次不同) |
+| `--pos <x,z>` | 指定出生坐标 |
+| `--yaw <deg>` / `--pitch <deg>` | 指定初始朝向 |
+| `--map` | 不打开窗口,在控制台打印文本版地图与统计 |
+| `--selftest` | 无头自检:图连通性、穿墙、掉出地面、天花板净空 |
+| `--shot <file.bmp>` | 离屏渲染一帧存为 BMP(用于生成文档截图) |
+
+自检示例:
+
+```powershell
+.\backrooms.exe --seed 12345 --selftest
+```
+
 ## 操作
 
 | 按键 | 功能 |
