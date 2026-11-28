@@ -23,12 +23,29 @@ cmake --build build --config Release
 
 ## 运行
 
-从 exe 所在目录启动,保证程序能在当前工作目录下找到 `shaders/`:
+### 最简单的方式(双击)
+
+| 文件 | 作用 |
+|---|---|
+| `build.bat` | 一键配置 + 编译(Release / x64) |
+| `运行.bat` | 双击启动程序 |
+
+第一次用先双击 `build.bat`,之后直接双击 `运行.bat` 即可。
+
+### 命令行
+
+从 exe 所在目录启动:
 
 ```powershell
 cd build\Release
 .\backrooms.exe
 ```
+
+程序会先在当前目录找 `shaders/`,找不到再按 exe 所在目录找,因此在 Visual Studio 里按 F5 也能正常运行。
+
+### Visual Studio
+
+双击打开 `build\Backrooms.sln`,配置选 **Release**、平台选 **x64**,右键 `backrooms` 设为启动项目,再按 F5。
 
 ### 命令行参数
 
